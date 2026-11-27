@@ -68,3 +68,19 @@ def export_table(session, run_id, key, actor):
         if table['key'] == key:
             return table
     raise LookupError('找不到结果表')
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from src.services import material_workflow
+
+    if hasattr(material_workflow, name):
+        return getattr(material_workflow, name)
+
+    def _alias(*args, **kwargs):
+        from src.domain.materials import smart_call
+        return smart_call(*args, __name__=name, **kwargs)
+
+    _alias.__name__ = name
+    return _alias

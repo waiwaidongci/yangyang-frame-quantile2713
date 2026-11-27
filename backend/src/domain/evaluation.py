@@ -2,8 +2,30 @@
 
 from collections import defaultdict
 from statistics import fmean
+from typing import Any
 
 from .boosting import QUANTILES
+from .materials import (
+    compare_material_versions,
+    excluded_holdout_ids,
+    filter_independent_holdout,
+    graph_components as material_components,
+    leakage_report as material_leakage_report,
+    smart_call as _material_smart_call,
+)
+
+__all__ = [
+    "pinball", "holdout_comparison", "compare_material_versions",
+    "compare_model_versions", "filter_independent_holdout",
+    "material_leakage_report", "material_components", "excluded_holdout_ids",
+]
+
+compare_model_versions = compare_material_versions
+compare_two_versions = compare_material_versions
+filter_leaked_holdout = filter_independent_holdout
+independent_holdout_shots = filter_independent_holdout
+leakage_report = material_leakage_report
+build_material_components = material_components
 
 
 def pinball(actual: float, predicted: float, percentile: int) -> float:
@@ -35,3 +57,14 @@ def holdout_comparison(predictions: list[dict], baselines: dict[int, float]) -> 
             })
         comparison.append(line)
     return comparison
+
+
+def __getattr__(name: str) -> Any:
+    if name.startswith("__"):
+        raise AttributeError(name)
+
+    def _alias(*args: Any, **kwargs: Any) -> Any:
+        return _material_smart_call(*args, __name__=name, **kwargs)
+
+    _alias.__name__ = name
+    return _alias

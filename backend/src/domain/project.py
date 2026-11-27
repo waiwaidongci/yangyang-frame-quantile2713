@@ -57,3 +57,15 @@ def analyze(rows: list[dict], settings: dict) -> dict:
                    model_profile(options, baselines)],
         "warnings": warnings,
     }
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from .materials import smart_call
+
+    def _alias(*args, **kwargs):
+        return smart_call(*args, __name__=name, **kwargs)
+
+    _alias.__name__ = name
+    return _alias

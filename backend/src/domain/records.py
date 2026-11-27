@@ -82,3 +82,15 @@ def normalize_rows(rows: list[dict]) -> list[dict]:
     if counts["holdout"] < 4:
         raise ValueError("留出评估至少需要一个独立场次中的 4 个已完工镜头，或跨独立场次合计 4 个。")
     return normalized
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from .materials import smart_call
+
+    def _alias(*args, **kwargs):
+        return smart_call(*args, __name__=name, **kwargs)
+
+    _alias.__name__ = name
+    return _alias

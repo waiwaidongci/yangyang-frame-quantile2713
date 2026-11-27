@@ -32,7 +32,10 @@ API 默认绑定 `127.0.0.1:19434`，PostgreSQL 16 绑定 `127.0.0.1:17934`。�
 | `POST /api/runs` | JSON `dataset_id`、`label`、`settings`，返回 `202` 和运行 ID。`settings: {}` 采用默认参数 |
 | `GET /api/runs/{id}` | 查询 worker 状态及结果。完成后返回 `result.summary`、`metrics`、`tables`、`warnings` |
 | `POST /api/runs/{id}/review` | 负责人在计算完成后提交 `decision` 和 `note`，通过取值 `approved` |
-| `GET /api/runs/{id}/export/{key}` | 下载对应的 UTF-8 CSV，需运行已获批准 |
+| `POST /api/model-comparisons` | JSON `run_ids: [旧运行ID, 新运行ID]`，按素材关系剔除任一版训练镜头连通的留出镜头后比较两档 Pinball |
+| `POST /api/material-relations` | 提交镜头-镜头或素材-镜头关系；支持批量 `relations`，并发提交的关系全部追加并参与判断 |
+| `GET /api/model-comparisons/{id}` | 查看当前素材安全对照；`?history=true` 返回被替换的旧评分，已发评分另有不可变 score 记录 |
+| `POST /api/runs/{id}/export/{key}` | 下载对应的 UTF-8 CSV，需运行已获批准 |
 
 | 可导出表 `key` | 内容 |
 |---|---|

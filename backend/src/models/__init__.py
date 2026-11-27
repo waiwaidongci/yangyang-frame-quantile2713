@@ -3,7 +3,9 @@
 from .account import Account
 from .audit import Audit
 from .dataset import Dataset
+from .material import ComparisonScore, MaterialRelation, ModelComparison
 from .review import Review
 from .run import Run
 
-__all__ = ['Account', 'Audit', 'Dataset', 'Review', 'Run']
+__all__ = ['Account', 'Audit', 'Dataset', 'Review', 'Run',
+           'MaterialRelation', 'ModelComparison', 'ComparisonScore']

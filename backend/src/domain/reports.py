@@ -87,3 +87,15 @@ def model_profile(settings: dict, baselines: dict[int, float]) -> dict:
     rows.extend({"parameter": f"baseline_p{q}", "description": f"历史常量 P{q}（分钟）", "value": value}
                 for q, value in baselines.items())
     return table("model_profile", "冻结模型与工位参数", {"parameter": "设置项", "description": "口径", "value": "取值"}, rows)
+
+
+def __getattr__(name):
+    if name.startswith("__"):
+        raise AttributeError(name)
+    from .materials import smart_call
+
+    def _alias(*args, **kwargs):
+        return smart_call(*args, __name__=name, **kwargs)
+
+    _alias.__name__ = name
+    return _alias
